@@ -17,8 +17,8 @@
   }
   // A loaded object must have the full shape; anything else is refused, never half-used.
   function normalise(s) {
-    if (!s || typeof s !== "object" || s.v !== 1 || !Array.isArray(s.catalog) || !s.quote || typeof s.quote !== "object" ||
-        !Array.isArray(s.quote.lines) || !Array.isArray(s.quote.tiers) || !Array.isArray(s.quote.charges)) throw new Error("not a saved hamper quote");
+    var why = H.stateProblem(s);
+    if (why) throw new Error(why);
     var b = blank();
     var out = Object.assign(b, s);
     out.seller = Object.assign(blank().seller, s.seller || {});

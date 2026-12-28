@@ -321,6 +321,13 @@
       else R.rate = v.v;
     }
 
+    // Past 2^53 paise a Number drops digits silently; doubled so tax up to 100% stays exact too.
+    var most = (R.hampersTotal || 0) + (R.delivery.total || 0) + R.charges.reduce(function (a, c) { return a + c.amount; }, 0);
+    if (!Number.isSafeInteger(unit) || !Number.isSafeInteger(cost) || !Number.isSafeInteger(most * 2)) {
+      err("hamper", "These amounts are too large to work out exactly. Check the prices, pieces per hamper and number of hampers.");
+      R.net = null; // so no inexact total is shown beside the error
+    }
+
     R.ok = R.errors.length === 0;
     if (R.ok) buildLines(R, state);
     R.fingerprint = [market, R.mode, R.lines.map(function (l) { return l.snap.code + "=" + l.snap.rate; }).join(","), R.rate].join("|");
@@ -334,7 +341,7 @@
     var hsn = String(inv.hsn || "").trim() || ((R.rateFrom || []).filter(function (s) { return s.hsn; })[0] || {}).hsn || "";
     var contents = R.lines.map(function (l) { return l.qty + " × " + l.snap.name; }).join(", ");
     var hname = String(q.hamperName || "").trim() || "Gift hamper";
-    var d = [{ desc: hname + " (" + contents + ")" + (R.bp ? "; list " + money(R.unit, R.cur) + " per hamper less " + pct(R.bp) + " tier discount " + money(R.discount, R.cur) : ""), hsn: hsn, qty: R.qty, unit: R.net, value: R.hampersTotal }];
+    var d = [{ desc: hname + " (" + contents + ")" + (R.bp ? "; list " + money(R.unit, R.cur) + " per hamper less " + pct(R.bp) + " tier discount " + money(R.discount, R.cur) : ""), hsn: hsn, qty: R.qty, uom: "hampers", unit: R.net, value: R.hampersTotal }];
     R.charges.forEach(function (c) { d.push({ desc: c.desc + " (one-time, not discounted)", hsn: hsn, qty: 1, unit: c.amount, value: c.amount }); });
     if (R.delivery.given && R.delivery.total > 0) d.push({ desc: "Delivery to " + R.delivery.rows.length + " address(es), see delivery list", hsn: hsn, qty: 1, unit: R.delivery.total, value: R.delivery.total });
     var T = { taxable: 0, cgst: 0, sgst: 0, igst: 0, gst: 0, vat: 0 };
@@ -354,6 +361,31 @@
   }
 
   /* ---------- documents: the only place their layout is defined ---------- */
+
+  function qtyText(l) { return String(l.qty) + (l.uom ? " " + l.uom : ""); } // rule 46(i): quantity with its unit
+
+  /* A saved quote (this browser's copy or an opened file) must have the shape the page reads, all the way down,
+   * or it is refused before it replaces anything. Returns null when usable, else what is wrong. */
+  function stateProblem(s) {
+    var obj = function (x) { return !!x && typeof x === "object" && !Array.isArray(x); };
+    var amt = function (x) { return Number.isSafeInteger(x) && x >= 0; };
+    if (!obj(s) || s.v !== 1) return "not a saved hamper quote";
+    if (s.market !== "IN" && s.market !== "PH") return "the market is not India or the Philippines";
+    var q = s.quote;
+    if (!Array.isArray(s.catalog) || !s.catalog.every(obj)) return "the catalog is damaged";
+    if (!obj(q) || !Array.isArray(q.lines) || !Array.isArray(q.tiers) || !Array.isArray(q.charges)) return "the quote is damaged";
+    if (!q.tiers.every(obj) || !q.charges.every(obj)) return "a tier or one-time charge is damaged";
+    if (q.addresses != null && typeof q.addresses !== "string") return "the address list is not text";
+    if ([s.seller, q.client, s.invoice].some(function (x) { return x != null && !obj(x); })) return "the business, buyer or invoice details are damaged";
+    var bad = q.lines.findIndex(function (l) {
+      if (!obj(l)) return true;
+      var n = l.snap;
+      if (n == null) return false; // a lost snapshot is reported by compute()
+      return !(obj(n) && typeof n.code === "string" && typeof n.name === "string" && KINDS[n.kind] && amt(n.price) &&
+        (n.cost == null || amt(n.cost)) && (n.rate == null || amt(n.rate)));
+    });
+    return bad >= 0 ? "hamper line " + (bad + 1) + " is damaged" : null;
+  }
 
   function party(heading, p, market, extra) {
     var lines = [String(p.name || "").trim(), String(p.address || "").trim()].filter(Boolean);
@@ -395,7 +427,7 @@
     doc.tables.push({ caption: "Price per hamper by order size (before " + (R.market === "IN" ? "GST" : "VAT") + ")", cols: [{ label: "Hampers" }, { label: "Discount", num: true }, { label: "Price per hamper", num: true }],
       rows: R.bands.map(function (b) { return [b.from + (b.to ? "–" + b.to : "+") + (R.tier === undefined ? "" : (b.from <= R.qty && (!b.to || R.qty <= b.to) ? "  (this order)" : "")), b.bp ? pct(b.bp) : "—", money(b.net, c)]; }) });
     doc.tables.push({ caption: "This order", cols: [{ label: "Description" }, { label: "Qty", num: true }, { label: "Rate", num: true }, { label: "Amount", num: true }],
-      rows: R.doc.map(function (l) { return [l.desc, String(l.qty), money(l.unit, c), money(l.value, c)]; }) });
+      rows: R.doc.map(function (l) { return [l.desc, qtyText(l), money(l.unit, c), money(l.value, c)]; }) });
     doc.totals = taxRows(R, R.taxed ? "Total including tax" : "Total");
     doc.notes = taxNotes(R);
     doc.notes.push(R.delivery.given ? "Delivery to " + R.delivery.rows.length + " address(es) is included, " + R.qty + " hampers in all." : "Delivery is NOT included: no address list has been given yet.");
@@ -471,7 +503,7 @@
     if (R.taxed) cols.push({ label: (IN ? "GST " : "VAT ") + pct(R.rate), num: true });
     if (!IN) cols.splice(2, 1);
     doc.tables.push({ caption: "Goods supplied", cols: cols, rows: R.doc.map(function (l, i) {
-      var row = [String(i + 1), l.desc].concat(IN ? [l.hsn || "(HSN)"] : []).concat([String(l.qty), money(l.unit, c), money(l.value, c)]);
+      var row = [String(i + 1), l.desc].concat(IN ? [l.hsn || "(HSN)"] : []).concat([qtyText(l), money(l.unit, c), money(l.value, c)]);
       if (R.taxed) row.push(money(l.tax, c));
       return row;
     }) });
@@ -489,6 +521,6 @@
   var API = { RULES: RULES, MODES: MODES, KINDS: KINDS, cleanNumber: cleanNumber, parseMoney: parseMoney, parseWhole: parseWhole, parsePercent: parsePercent,
     mulDivHalfUp: mulDivHalfUp, money: money, pct: pct, norm: norm, gstin: gstin, isoOk: isoOk, addDays: addDays, todayIso: todayIso,
     parseItem: parseItem, snapOf: snapOf, checkCatalog: checkCatalog, sameSnap: sameSnap, parseAddresses: parseAddresses, parseTiers: parseTiers, tierFor: tierFor,
-    compute: compute, buildQuote: buildQuote, buildOrderSheet: buildOrderSheet, buildInvoice: buildInvoice, invoiceBlocks: invoiceBlocks };
+    compute: compute, stateProblem: stateProblem, buildQuote: buildQuote, buildOrderSheet: buildOrderSheet, buildInvoice: buildInvoice, invoiceBlocks: invoiceBlocks };
   if (typeof module === "object" && module.exports) module.exports = API; else root.Hamper = API;
 })(this);

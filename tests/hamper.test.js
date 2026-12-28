@@ -252,3 +252,51 @@ test("order sheet totals each item across all hampers", () => {
   assert.deepEqual(o.tables[0].rows.map((r) => [r[0], r[4]]), [["DIYA", "120"], ["CAND", "240"], ["BOX", "120"], ["SLV", "120"], ["CARD", "120"]]);
   assert.equal(o.tables[1].rows.length, 3);
 });
+
+/* ---- found in review, 29 Dec 2026 ---- */
+test("review: a saved quote damaged below the top level is refused before it replaces anything", () => {
+  const good = ex();
+  assert.equal(H.stateProblem(good), null);
+  assert.equal(H.stateProblem(JSON.parse(JSON.stringify(EX))), null, "the example before its snapshots are filled is fine");
+  const broken = {
+    "a null catalog row": (s) => { s.catalog[1] = null; },
+    "a null hamper line": (s) => { s.quote.lines[0] = null; },
+    "a saved price that is text": (s) => { s.quote.lines[0].snap.price = "450"; },
+    "a saved price with a fraction of a paisa": (s) => { s.quote.lines[0].snap.price = 100.5; },
+    "an unknown item type": (s) => { s.quote.lines[0].snap.kind = "toy"; },
+    "a null tier": (s) => { s.quote.tiers = [null]; },
+    "an unknown market": (s) => { s.market = "XX"; },
+    "an address list that is not text": (s) => { s.quote.addresses = 5; },
+    "seller details that are not an object": (s) => { s.seller = "x"; },
+  };
+  for (const [what, damage] of Object.entries(broken)) assert.ok(H.stateProblem(ex(damage)), what);
+  assert.match(H.stateProblem(ex((s) => { s.quote.lines[2].snap.cost = -5; })), /hamper line 3/);
+  // a line whose snapshot is simply missing is not a crash: compute() names it
+  const R = H.compute(ex((s) => { s.quote.lines[0].snap = null; }));
+  assert.match(texts(R.errors), /lost its saved item/);
+});
+
+test("review: amounts too large to hold exactly are refused, never printed with wrong paise", () => {
+  const R = H.compute(ex((s) => { s.quote.qty = "9,999,999"; s.quote.lines = [s.quote.lines[0]]; s.quote.lines[0].snap.price = 9999999999999; s.quote.addresses = ""; }));
+  assert.equal(R.ok, false);
+  assert.match(texts(R.errors, "hamper"), /too large to work out exactly/);
+  assert.equal(R.net, null, "the Hamper tab shows no inexact total");
+  // a big but real order still works: 10,000 hampers at ₹1,335.00 = ₹1,33,50,000.00 before discount
+  const B = H.compute(ex((s) => { s.quote.qty = "10000"; s.quote.addresses = ""; }));
+  assert.equal(B.ok, true, texts(B.errors));
+  assert.equal(B.unit * 10000, 1335000000);
+});
+
+test("review: the invoice and quote give the hamper quantity with its unit (rule 46(i))", () => {
+  const s = ex((x) => { x.invoice = { number: "INV/1", date: "2026-12-29", hsn: "9405", confirmed: "" }; });
+  const R = H.compute(s);
+  const inv = H.buildInvoice(s, R), quote = H.buildQuote(s, R);
+  assert.equal(inv.tables[0].rows[0][3], "120 hampers");
+  assert.equal(inv.tables[0].rows[1][3], "1", "a one-time charge stays a single amount");
+  assert.equal(quote.tables[2].rows[0][1], "120 hampers");
+});
+
+test("review: the mixed-supply note quotes the Act's illustration, which says nothing about gifts", () => {
+  assert.match(H.RULES.cites.mixed.text, /canned foods, sweets, chocolates, cakes, dry fruits, aerated drinks and fruit juices/);
+  assert.doesNotMatch(H.RULES.cites.mixed.text, /gift package/);
+});

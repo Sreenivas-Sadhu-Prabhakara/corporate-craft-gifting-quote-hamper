@@ -8,7 +8,7 @@
     phVat: { percent: "12", cite: "NIRC s.106(A) as amended by RA 10963 (TRAIN Law): VAT of twelve percent (12%) of gross selling price",
       url: "https://lawphil.net/statutes/repacts/ra2017/ra_10963_2017.html" },
     cites: {
-      mixed: { text: "CGST Act 2017 s.2(74) and s.8(b): goods sold together for a single price are a mixed supply, taxed at the rate of the item that attracts the highest rate. The Act's own illustration is a gift package of sweets, chocolates and dry fruits.",
+      mixed: { text: "CGST Act 2017 s.2(74) and s.8(b): goods sold together for a single price are a mixed supply, taxed at the rate of the item that attracts the highest rate. The Act's own illustration is a package of canned foods, sweets, chocolates, cakes, dry fruits, aerated drinks and fruit juices supplied for a single price.",
         url: "https://taxinformation.cbic.gov.in/content/html/tax_repository/gst/acts/2017_CGST_act/active/chapter3/section8_v1.00.html" },
       value: { text: "CGST Act 2017 s.15(2)(c): the value of a supply includes packing and any amount the supplier charges for anything done in respect of the supply before delivery, so setup and delivery charges on this invoice are taxed with the hamper.",
         url: "https://taxinformation.cbic.gov.in/content/html/tax_repository/gst/acts/2017_CGST_act/active/chapter4/section15_v1.00.html" },
