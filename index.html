@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+  <title>Corporate craft gifting quote &amp; hamper builder · Open MSME</title>
+  <meta name="description" content="Build a corporate gift hamper from your own craft items, price it with quantity tiers, branding and multi-address delivery, and print a quote, an order sheet and a GST or BIR invoice draft. Runs in your browser; nothing is sent anywhere.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="Corporate craft gifting quote &amp; hamper builder · Open MSME">
+  <meta property="og:description" content="Hamper configurator and quote builder for craft makers chasing corporate bulk-gifting orders, India and the Philippines.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/accent.css">
+  <link rel="stylesheet" href="assets/tool.css">
+  <script src="assets/theme-init.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">
+        <span class="dot"></span><b>Open MSME</b><span class="tag">gift hamper quote</span>
+      </a>
+      <span class="sp"></span>
+      <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+      <button class="themer" data-themer type="button">Theme</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div class="eyebrow">Craft · India &amp; Philippines</div>
+        <h1>Corporate gift hamper quote builder</h1>
+        <p class="lede">Put a hamper together from your own items, price it by order size with branding and one-time charges, split delivery across many addresses, and print the quote, the order sheet and an invoice draft.</p>
+        <div class="who">
+          <span class="pill">Craft makers &amp; D2C brands</span>
+          <span class="pill reg">GST mixed supply · BIR VAT</span>
+          <span class="pill">Stays in this browser</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <div class="note bad" id="broken" hidden>
+        <strong>The saved data in this browser could not be read.</strong> It has not been overwritten. Download it to keep a copy, then start empty.
+        <div class="btnrow"><button class="btn ghost" id="broken-dl" type="button">Download the unreadable data</button><button class="btn ghost danger" id="broken-clear" type="button">Discard it and start empty</button></div>
+      </div>
+      <div class="note warn" id="example-banner" hidden>You are looking at the <strong>made-up example</strong>. Every name, price, cost, GST rate and GSTIN in it is invented. Start empty on the Your business tab before quoting a real order.</div>
+      <p class="note bad" id="save-error" hidden></p>
+
+      <nav class="tabs noprint" aria-label="Sections">
+        <button type="button" data-tab="business" aria-pressed="true">1 · Your business</button>
+        <button type="button" data-tab="catalog" aria-pressed="false">2 · Catalog</button>
+        <button type="button" data-tab="hamper" aria-pressed="false">3 · Hamper &amp; pricing</button>
+        <button type="button" data-tab="delivery" aria-pressed="false">4 · Delivery</button>
+        <button type="button" data-tab="quote" aria-pressed="false">5 · Quote</button>
+        <button type="button" data-tab="order" aria-pressed="false">6 · Order sheet</button>
+        <button type="button" data-tab="invoice" aria-pressed="false">7 · Invoice</button>
+        <button type="button" data-tab="how" aria-pressed="false">How it works</button>
+      </nav>
+
+      <!-- 1 business -->
+      <section class="panel" id="panel-business">
+        <div class="cols two">
+          <section class="card">
+            <h2>Market and tax</h2>
+            <div class="field">
+              <span class="lbl" id="market-lbl">Where you sell</span>
+              <div class="seg" role="group" aria-labelledby="market-lbl">
+                <button type="button" data-market="IN" aria-pressed="true">India · ₹ · GST</button>
+                <button type="button" data-market="PH" aria-pressed="false">Philippines · ₱ · VAT</button>
+              </div>
+              <p class="fine">Switching does not convert prices: every amount is read in the new currency.</p>
+            </div>
+            <div class="field">
+              <label for="regMode">Do you add tax to your invoices?</label>
+              <select id="regMode"></select>
+            </div>
+            <div class="field" id="vat-field" hidden>
+              <label for="vatPercent">VAT rate <span class="hint">check current rules</span></label>
+              <div class="inp has-suf"><input type="text" id="vatPercent" data-bind="vatPercent" inputmode="decimal" autocomplete="off"><span class="suf">%</span></div>
+              <p class="fine" id="vat-cite"></p>
+            </div>
+          </section>
+          <section class="card">
+            <h2>Your business</h2>
+            <div class="field"><label for="s-name">Business name</label><input type="text" id="s-name" data-bind="seller.name" autocomplete="organization"></div>
+            <div class="field"><label for="s-address">Address</label><textarea id="s-address" class="short" data-bind="seller.address"></textarea></div>
+            <div class="row2">
+              <div class="field"><label for="s-tax" id="s-tax-lbl">GSTIN</label><input type="text" id="s-tax" data-bind="seller.taxId" autocomplete="off"></div>
+              <div class="field"><label for="s-contact">Phone or email</label><input type="text" id="s-contact" data-bind="seller.contact"></div>
+            </div>
+            <p class="errors" id="s-tax-err"></p>
+            <div class="field">
+              <span class="lbl">Logo on the quote <span class="hint">PNG, JPG or WebP, up to 200 KB</span></span>
+              <div class="btnrow tight">
+                <label class="btn ghost small filebtn">Choose logo<input type="file" id="logo-file" accept="image/png,image/jpeg,image/webp"></label>
+                <button class="btn ghost small" id="logo-clear" type="button">Remove logo</button>
+              </div>
+              <p class="status" id="logo-status"></p>
+            </div>
+          </section>
+        </div>
+        <section class="card">
+          <h2>Your data</h2>
+          <p class="fine">Everything is kept in this browser on this device only (localStorage). It does not sync to other devices. Anyone using this browser profile can read it. Save a file to keep a copy or move it.</p>
+          <div class="btnrow">
+            <button class="btn ghost" id="save-file" type="button">Save to a file</button>
+            <label class="btn ghost filebtn">Open a saved file<input type="file" id="open-file" accept="application/json,.json"></label>
+            <button class="btn ghost" id="new-quote" type="button">New quote (keep catalog and business)</button>
+            <button class="btn ghost" id="load-example" type="button">Load the made-up example</button>
+            <button class="btn ghost danger" id="clear-all" type="button">Start empty</button>
+          </div>
+          <p class="status" id="data-status" role="status"></p>
+        </section>
+      </section>
+
+      <!-- 2 catalog -->
+      <section class="panel" id="panel-catalog" hidden>
+        <section class="card">
+          <h2 id="item-form-title">Add an item</h2>
+          <p class="fine">Products, packaging, branding (logo sleeve, printed tag) and greeting cards. Prices are <strong>before tax</strong>, per piece.</p>
+          <div class="row3">
+            <div class="field"><label for="f-code">Code</label><input type="text" id="f-code" autocomplete="off" placeholder="e.g. DIYA-02"></div>
+            <div class="field"><label for="f-name">Name</label><input type="text" id="f-name" autocomplete="off" placeholder="e.g. Brass diya pair"></div>
+            <div class="field"><label for="f-kind">Type</label>
+              <select id="f-kind"><option value="">Choose…</option><option value="product">Product</option><option value="packaging">Packaging</option><option value="branding">Branding</option><option value="card">Greeting card</option></select></div>
+          </div>
+          <div class="row3">
+            <div class="field"><label for="f-price">Price per piece <span class="hint cursym-h">₹</span></label><input type="text" id="f-price" inputmode="decimal" autocomplete="off"></div>
+            <div class="field"><label for="f-cost">Your cost <span class="hint">optional, for margin</span></label><input type="text" id="f-cost" inputmode="decimal" autocomplete="off"></div>
+            <div class="field gst-only"><label for="f-rate">GST rate % <span class="hint">check current rate</span></label><input type="text" id="f-rate" inputmode="decimal" autocomplete="off"></div>
+          </div>
+          <div class="row3 gst-only">
+            <div class="field"><label for="f-hsn">HSN code <span class="hint">4, 6 or 8 digits</span></label><input type="text" id="f-hsn" inputmode="numeric" autocomplete="off"></div>
+          </div>
+          <div class="btnrow tight">
+            <button class="btn primary" id="f-save" type="button">Add item</button>
+            <button class="btn ghost" id="f-cancel" type="button" hidden>Cancel edit</button>
+          </div>
+          <div class="errors" id="f-errors" role="alert"></div>
+        </section>
+        <section class="card">
+          <h2>Catalog</h2>
+          <div class="errors" id="cat-errors"></div>
+          <div id="cat-list"></div>
+        </section>
+      </section>
+
+      <!-- 3 hamper -->
+      <section class="panel" id="panel-hamper" hidden>
+        <div class="cols two">
+          <div>
+            <section class="card">
+              <h2>The hamper</h2>
+              <div class="row2">
+                <div class="field"><label for="h-name">Hamper name</label><input type="text" id="h-name" data-bind="quote.hamperName" placeholder="e.g. Diwali hamper"></div>
+                <div class="field"><label for="h-qty">Number of hampers</label><input type="text" id="h-qty" data-bind="quote.qty" inputmode="numeric" autocomplete="off"></div>
+              </div>
+              <div class="row2">
+                <div class="field"><label for="h-add">Add an item from the catalog</label><select id="h-add"></select></div>
+                <div class="field"><label for="h-add-qty">Pieces per hamper</label><input type="text" id="h-add-qty" inputmode="numeric" value="1"></div>
+              </div>
+              <div class="btnrow tight"><button class="btn primary" id="h-add-btn" type="button">Add to hamper</button></div>
+              <p class="errors" id="h-add-err" role="alert"></p>
+              <div id="h-lines"></div>
+              <div class="field"><label for="h-card">Greeting card message <span class="hint">optional</span></label><textarea id="h-card" class="short" data-bind="quote.card"></textarea></div>
+            </section>
+            <section class="card">
+              <h2>Quantity tiers</h2>
+              <p class="fine">Discount on the price per hamper. The tier with the highest “from” that the order reaches applies. Below the lowest tier the list price applies. One-time charges and delivery are never discounted.</p>
+              <div id="h-tiers"></div>
+              <div class="btnrow tight"><button class="btn ghost small" id="tier-add" type="button">Add a tier</button></div>
+            </section>
+            <section class="card">
+              <h2>One-time charges</h2>
+              <p class="fine">Logo setup, screen or die, artwork: charged once per order, whatever the quantity.</p>
+              <div id="h-charges"></div>
+              <div class="btnrow tight"><button class="btn ghost small" id="charge-add" type="button">Add a charge</button></div>
+            </section>
+          </div>
+          <section class="card sticky" aria-live="polite">
+            <h2>Price</h2>
+            <div id="h-result"></div>
+          </section>
+        </div>
+      </section>
+
+      <!-- 4 delivery -->
+      <section class="panel" id="panel-delivery" hidden>
+        <section class="card">
+          <h2>Delivery addresses</h2>
+          <p class="fine">One recipient per line, five columns: <strong>recipient · address · state or province · hampers · delivery charge</strong> (before tax; write 0 if free). Paste straight from a spreadsheet (columns arrive separated by TABs) or type with <code>|</code> between columns. A header row is skipped. Lines starting with # are ignored.</p>
+          <label class="lbl" for="addresses">Address list</label>
+          <textarea id="addresses" data-bind="quote.addresses" spellcheck="false" placeholder="Recipient | Address | State | Hampers | Delivery charge"></textarea>
+          <div id="d-status"></div>
+        </section>
+        <section class="card">
+          <h2>Read so far</h2>
+          <div id="d-list"></div>
+        </section>
+      </section>
+
+      <!-- 5 quote -->
+      <section class="panel" id="panel-quote" hidden>
+        <section class="card noprint">
+          <h2>Quote details</h2>
+          <div class="row3">
+            <div class="field"><label for="q-number">Quote number</label><input type="text" id="q-number" data-bind="quote.number"></div>
+            <div class="field"><label for="q-date">Quote date</label><input type="date" id="q-date" data-bind="quote.date"></div>
+            <div class="field"><label for="q-valid">Valid for (days)</label><input type="text" id="q-valid" data-bind="quote.validDays" inputmode="numeric"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label for="c-name">Buyer (company)</label><input type="text" id="c-name" data-bind="quote.client.name"></div>
+            <div class="field"><label for="c-tax" id="c-tax-lbl">Buyer's GSTIN <span class="hint">blank if unregistered</span></label><input type="text" id="c-tax" data-bind="quote.client.taxId" autocomplete="off"></div>
+          </div>
+          <div class="field"><label for="c-address">Buyer's billing address</label><textarea id="c-address" class="short" data-bind="quote.client.address"></textarea></div>
+          <div class="row3 gst-reg">
+            <div class="field"><label for="q-posname">Place of supply: state name</label><input type="text" id="q-posname" data-bind="quote.posName"></div>
+            <div class="field"><label for="q-poscode">State code <span class="hint">2 digits</span></label><input type="text" id="q-poscode" data-bind="quote.posCode" inputmode="numeric" maxlength="2"></div>
+            <div class="field"><span class="lbl">From the buyer</span><button class="btn ghost small" id="pos-from-buyer" type="button">Use the buyer's GSTIN state code</button><p class="errors" id="pos-err" role="alert"></p></div>
+          </div>
+          <p class="fine gst-reg" id="pos-cite"></p>
+        </section>
+        <div id="q-out"></div>
+      </section>
+
+      <!-- 6 order sheet -->
+      <section class="panel" id="panel-order" hidden>
+        <div id="o-out"></div>
+      </section>
+
+      <!-- 7 invoice -->
+      <section class="panel" id="panel-invoice" hidden>
+        <section class="card noprint">
+          <h2>Invoice details</h2>
+          <p class="fine" id="inv-series-note"></p>
+          <div class="row3">
+            <div class="field"><label for="i-number" id="i-number-lbl">Invoice number</label><input type="text" id="i-number" data-bind="invoice.number" autocomplete="off"></div>
+            <div class="field"><label for="i-date">Invoice date</label><input type="date" id="i-date" data-bind="invoice.date"></div>
+            <div class="field"><span class="lbl">Date</span><button class="btn ghost small" id="i-today" type="button">Set to today</button></div>
+          </div>
+          <div class="row3 gst-only">
+            <div class="field"><label for="i-hsn">HSN for the invoice lines <span class="hint">blank = HSN of the item that sets the rate</span></label><input type="text" id="i-hsn" data-bind="invoice.hsn" inputmode="numeric"></div>
+          </div>
+          <div id="i-confirm"></div>
+          <div class="note bad" id="i-blocks" hidden></div>
+        </section>
+        <div id="i-out"></div>
+      </section>
+
+      <!-- how -->
+      <section class="panel prose" id="panel-how" hidden>
+        <h2>How the price is built</h2>
+        <ol>
+          <li><strong>Price per hamper</strong> = the sum of (pieces per hamper × price) of every item in it: products, packaging, branding and card.</li>
+          <li><strong>Tier discount</strong>: the tier with the highest “from” the order reaches. Discount per hamper = price × discount %, rounded half-up to the paisa or centavo. Net price per hamper = price − discount.</li>
+          <li><strong>Hampers</strong> = net price × number of hampers. One-time charges and delivery are added at their full amounts.</li>
+          <li><strong>Tax</strong> (when you add it): one rate for the whole order, worked out per invoice line and rounded half-up once per line. For CGST and SGST/UTGST each half is rounded separately.</li>
+        </ol>
+        <h2>The rules it follows</h2>
+        <ul id="how-rules"></ul>
+        <h2>Worked example (made up)</h2>
+        <p>Press <em>Load the made-up example</em> on the Your business tab to see these figures. Every name, price, rate and GSTIN in it is invented.</p>
+        <p>A Diwali hamper holds 1 brass diya pair (₹450, 5%), 2 soy candles (₹320 each, 18%), a gift box (₹180, 5%), a logo sleeve (₹40, 18%) and a card (₹25, 18%). Price per hamper: 450 + 640 + 180 + 40 + 25 = <strong>₹1,335.00</strong>.</p>
+        <p>The buyer orders 120. Tiers are 5% from 50, 8% from 100 and 12% from 250, so 8% applies. The discount is ₹1,335.00 × 8% = ₹106.80, which leaves <strong>₹1,228.20</strong> per hamper. For 120 hampers that is ₹1,47,384.00. Add a ₹1,500 logo setup charge and delivery to three offices (₹1,200 + ₹2,000 + ₹1,800 = ₹5,000), and the taxable value is <strong>₹1,53,884.00</strong>.</p>
+        <p>The highest item rate is 18%, so the whole order is taxed at 18%. A per-item sum would wrongly tax the diya and the box at 5%. The seller is in Karnataka (29) and the buyer in Maharashtra (27), so IGST applies: ₹26,529.12 + ₹270.00 + ₹900.00 = <strong>₹27,699.12</strong>. Invoice total: <strong>₹1,81,583.12</strong>. That holds even though one delivery goes to Karnataka, because the place of supply is the buyer's state.</p>
+        <h2>What it does not do</h2>
+        <ul>
+          <li>It does not keep your invoice series or register: the number comes from your own books. It does not report e-invoices (IRN) or make e-way bills.</li>
+          <li>In the Philippines its page is not a BIR invoice. Copy the figures onto your BIR-authorised invoice. It does not work out creditable withholding tax (BIR Form 2307) that a corporate buyer may deduct.</li>
+          <li>One hamper design per quote. Prices you enter are before tax. Tax-inclusive pricing, cess, reverse charge, exempt or zero-rated items, and items sold separately at their own rates are not handled.</li>
+          <li>No stock or capacity check: the order sheet tells you what to make, not whether you can.</li>
+        </ul>
+        <h2>Related Open MSME tools</h2>
+        <ul>
+          <li><a href="https://sreenivas-sadhu-prabhakara.github.io/living-wage-craft-pricing-calculator/">Living-wage craft pricing calculator</a>: set the per-piece prices this tool sums.</li>
+          <li><a href="https://sreenivas-sadhu-prabhakara.github.io/craft-order-material-requirement-reorder/">Craft order material requirement &amp; reorder planner</a>: turn the pack list into materials to buy.</li>
+          <li><a href="https://sreenivas-sadhu-prabhakara.github.io/wholesale-linesheet-generator/">Wholesale linesheet generator</a> and <a href="https://sreenivas-sadhu-prabhakara.github.io/artisan-payment-wage-ledger/">artisan payment &amp; wage ledger</a>.</li>
+        </ul>
+        <div class="note">This tool works out figures from the values you enter. It does not make an invoice compliant: check rates, place of supply and invoice particulars with your tax adviser.</div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <span>Open MSME · open-source tool for MSMEs in India &amp; the Philippines · MIT</span>
+      <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+    </div>
+  </footer>
+
+  <script src="assets/ui.js"></script>
+  <script src="assets/rules.js"></script>
+  <script src="assets/hamper.js"></script>
+  <script src="assets/example.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
